@@ -204,6 +204,30 @@
             .odometer * { transition: none !important; }
         }
 
+        #salary-received-checkbox {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            flex: none;
+            display: inline-grid;
+            place-content: center;
+            border: 2px solid #94a3b8;
+            border-radius: 0.375rem;
+            background: transparent;
+            cursor: pointer;
+        }
+        #salary-received-checkbox:checked::after {
+            content: "";
+            width: 0.4rem;
+            height: 0.7rem;
+            border: solid #059669;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin-top: -0.15rem;
+        }
+        .dark #salary-received-checkbox { border-color: #64748b; }
+        .dark #salary-received-checkbox:checked::after { border-color: #34d399; }
+
         .brand-lockup { user-select: none; -webkit-user-select: none; }
         .brand-mark { width: 2.25rem; height: 2.25rem; flex: none; }
         #login-code[aria-invalid="true"] {
@@ -961,38 +985,81 @@
 
     <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-<div id="recommendation-modal" data-overlay role="dialog" aria-modal="true" aria-label="დღიური რეკომენდაცია"
+<div id="recommendation-modal" data-overlay role="dialog" aria-modal="true" aria-label="დღიური ანგარიში"
     onclick="if (event.target === this) app.closeRecommendationModal()"
     class="fixed inset-0 z-[90] flex items-center justify-center px-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
-    <div id="recommendation-modal-content" class="bg-white dark:bg-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 p-6 sm:p-8">
-        <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">დღიური რეკომენდაცია</h2>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">გამოთვლა მოქმედებს <span id="recommendation-modal-through" class="font-semibold text-slate-700 dark:text-slate-200"></span>-მდე</p>
+    <div id="recommendation-modal-content" class="bg-white dark:bg-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 p-4 sm:p-6">
+        <div class="flex items-start justify-between gap-4 mb-4">
+            <div class="flex items-start gap-3">
+                <svg class="w-7 h-7 mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 6-7"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7h5v5"></path>
+                </svg>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">დღიური ანგარიში</h2>
+                    <p id="recommendation-modal-period" class="mt-1 text-sm text-slate-500 dark:text-slate-400"></p>
+                </div>
             </div>
-            <button type="button" onclick="app.closeRecommendationModal()" aria-label="დახურვა" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">✕</button>
+            <button type="button" onclick="app.closeRecommendationModal()" aria-label="დახურვა" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
-        <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 p-5 sm:p-6 mb-5">
-            <p class="text-sm font-medium text-indigo-700 dark:text-indigo-300">რეკომენდებული თანხა დღეში</p>
-            <p id="recommendation-modal-daily" class="mt-2 text-3xl sm:text-4xl font-bold text-indigo-700 dark:text-indigo-300">0.00 € / დღე</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5 mb-5">
-            <h3 class="font-semibold text-slate-900 dark:text-white mb-4">გამოთვლა</h3>
-            <div class="flex flex-wrap items-center gap-2 text-base sm:text-lg">
-                <span id="recommendation-modal-remaining" class="font-semibold text-slate-700 dark:text-slate-200">0.00 €</span>
-                <span class="text-slate-400">÷</span>
-                <span id="recommendation-modal-days" class="font-bold text-amber-600 dark:text-amber-400">0</span>
-                <span class="text-amber-600 dark:text-amber-400">დღე</span>
-                <span class="text-slate-400">=</span>
-                <span id="recommendation-modal-result" class="font-bold text-indigo-700 dark:text-indigo-300">0.00 € / დღე</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 p-4 sm:p-5">                <p class="text-sm font-medium text-indigo-700 dark:text-indigo-300">რეკომენდებული თანხა დღეში</p>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="recommendation-modal-amount" class="odometer text-5xl sm:text-6xl font-extrabold text-rose-600 dark:text-rose-400">0.00</span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">€ / დღე</span>
+                </div>
             </div>
-            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">დღეების რაოდენობა ცალკე ფერითაა გამოყოფილი.</p>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-4 sm:p-5">
+                <p class="text-sm font-medium text-slate-600 dark:text-slate-300">დარჩენილი დღეები</p>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="recommendation-modal-days-card" class="odometer text-5xl sm:text-6xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">დღე</span>
+                </div>
+            </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 mb-5">
+            <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-3">
+                დეტალურად
+            </h3>
+            <div class="flex items-center gap-4 sm:gap-6">
+                <div class="min-w-[6.5rem] flex flex-col items-center text-center">
+                    <span id="recommendation-modal-remaining" class="odometer text-lg sm:text-xl font-semibold text-slate-700 dark:text-slate-200">0.00</span>
+                    <span class="my-1 h-px w-full bg-slate-400 dark:bg-slate-500"></span>
+                    <span class="flex items-baseline gap-1 text-lg sm:text-xl font-semibold text-slate-700 dark:text-slate-200">
+                        <span id="recommendation-modal-days" class="odometer">0</span>
+                        <span class="text-xs font-medium">დღე</span>
+                    </span>
+                </div>
+                <svg class="w-6 h-6 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-label="უდრის" role="img">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 9h14M5 15h14"></path>
+                </svg>
+                <div class="flex items-baseline gap-2">
+                    <span id="recommendation-modal-result" class="odometer font-bold text-4xl sm:text-5xl text-indigo-700 dark:text-indigo-300">0.00</span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">€ / დღე</span>
+                </div>
+            </div>
         </div>
         <label class="flex items-center gap-3 rounded-2xl bg-slate-50 dark:bg-slate-900/50 p-4 cursor-pointer">
-            <input type="checkbox" id="salary-received-checkbox" onchange="app.toggleSalaryReceived()" class="w-5 h-5 accent-indigo-600">
             <span id="salary-received-label" class="font-medium text-slate-800 dark:text-slate-200">ამ თვის ხელფასი ჩაირიცხა</span>
+            <input type="checkbox" id="salary-received-checkbox" onchange="app.toggleSalaryReceived()" aria-label="ხელფასი ჩაირიცხა" class="salary-checkbox">
         </label>
-        <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">მონიშვნისას თანხა მომდევნო თვის ბოლომდე გადანაწილდება. მონიშვნის მოხსნისას გამოთვლა მიმდინარე თვის ბოლომდე დაბრუნდება.</p>
+    </div>
+</div>
+
+<div id="salary-uncheck-confirm-modal" data-overlay role="dialog" aria-modal="true" aria-label="ხელფასის მონიშვნის მოხსნა"
+    onclick="if (event.target === this) app.closeSalaryUncheckConfirmation()"
+    class="fixed inset-0 z-[100] flex items-center justify-center px-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+    <div id="salary-uncheck-confirm-content" class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-200 p-6">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">ხელფასის მონიშვნის მოხსნა?</h3>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">თუ მონიშვნას მოხსნით, რეკომენდაცია მიმდინარე თვის ბოლომდე გადაითვლება.</p>
+        <div class="mt-6 flex justify-end gap-3">
+            <button type="button" onclick="app.closeSalaryUncheckConfirmation()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium">დატოვება</button>
+            <button type="button" onclick="app.confirmSalaryUncheck()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium">მონიშვნის მოხსნა</button>
+        </div>
     </div>
 </div>
 
@@ -1831,7 +1898,7 @@ normalizeTimestamp(tx) {
                     'მაისის', 'ივნისის', 'ივლისის', 'აგვისტოს',
                     'სექტემბრის', 'ოქტომბრის', 'ნოემბრის', 'დეკემბრის'
                 ];
-                return `${monthNames[now.getMonth()]} ხელფასი ჩაირიცხა`;
+                return `${now.getFullYear()} წლის ${monthNames[now.getMonth()]} ხელფასი ჩაირიცხა`;
             }
 
             openRecommendationModal() {
@@ -1851,8 +1918,42 @@ normalizeTimestamp(tx) {
 
             toggleSalaryReceived() {
                 const key = this.getSalaryReceivedMonthKey();
-                this.state.salaryReceivedMonthKey =
-                    this.state.salaryReceivedMonthKey === key ? null : key;
+                const checkbox = document.getElementById('salary-received-checkbox');
+
+                if (this.state.salaryReceivedMonthKey === key) {
+                    // უკვე მონიშნულის მოხსნას დადასტურება სჭირდება.
+                    checkbox.checked = true;
+                    this.openSalaryUncheckConfirmation();
+                    return;
+                }
+
+                this.state.salaryReceivedMonthKey = key;
+                this.render();
+                this.saveToFirebase();
+            }
+
+            openSalaryUncheckConfirmation() {
+                document.getElementById('salary-uncheck-confirm-modal')
+                    .classList.remove('opacity-0', 'pointer-events-none');
+                document.getElementById('salary-uncheck-confirm-content')
+                    .classList.remove('scale-95');
+                document.getElementById('salary-uncheck-confirm-content')
+                    .classList.add('scale-100');
+            }
+
+            closeSalaryUncheckConfirmation() {
+                document.getElementById('salary-uncheck-confirm-modal')
+                    .classList.add('opacity-0', 'pointer-events-none');
+                document.getElementById('salary-uncheck-confirm-content')
+                    .classList.remove('scale-100');
+                document.getElementById('salary-uncheck-confirm-content')
+                    .classList.add('scale-95');
+                this.renderRecommendationModal();
+            }
+
+            confirmSalaryUncheck() {
+                this.state.salaryReceivedMonthKey = null;
+                this.closeSalaryUncheckConfirmation();
                 this.render();
                 this.saveToFirebase();
             }
@@ -1862,17 +1963,45 @@ normalizeTimestamp(tx) {
                 const period = this.getRecommendationPeriod(now);
                 const remaining = this.calculateRemaining();
                 const daily = Math.max(0, remaining) / period.days;
-                document.getElementById('recommendation-modal-daily').textContent =
-                    `${daily.toFixed(2)} € / დღე`;
-                document.getElementById('recommendation-modal-through').textContent =
-                    new Intl.DateTimeFormat('ka-GE', {
-                        day: 'numeric', month: 'long', year: 'numeric'
-                    }).format(period.endDate);
-                document.getElementById('recommendation-modal-remaining').textContent =
-                    `${remaining.toFixed(2)} €`;
-                document.getElementById('recommendation-modal-days').textContent = period.days;
-                document.getElementById('recommendation-modal-result').textContent =
-                    `${daily.toFixed(2)} € / დღე`;
+                const amountElement = document.getElementById('recommendation-modal-amount');
+                amountElement.innerHTML = daily.toFixed(2);
+                amountElement.classList.remove(
+                    'text-rose-600', 'dark:text-rose-400',
+                    'text-blue-600', 'dark:text-blue-400',
+                    'text-emerald-900', 'dark:text-emerald-200',
+                    'text-green-600', 'dark:text-green-400',
+                    'text-violet-600', 'dark:text-violet-400'
+                );
+
+                let amountColor;
+                if (daily < 20) amountColor = ['text-rose-600', 'dark:text-rose-400'];
+                else if (daily < 26) amountColor = ['text-blue-600', 'dark:text-blue-400'];
+                else if (daily <= 30) amountColor = ['text-emerald-900', 'dark:text-emerald-200'];
+                else if (daily <= 100) amountColor = ['text-green-600', 'dark:text-green-400'];
+                else amountColor = ['text-violet-600', 'dark:text-violet-400'];
+                amountElement.classList.add(...amountColor);
+
+                const monthFrom = [
+                    'იანვრიდან', 'თებერვლიდან', 'მარტიდან', 'აპრილიდან',
+                    'მაისიდან', 'ივნისიდან', 'ივლისიდან', 'აგვისტოდან',
+                    'სექტემბრიდან', 'ოქტომბრიდან', 'ნოემბრიდან', 'დეკემბრიდან'
+                ];
+                const monthUntil = [
+                    'იანვრამდე', 'თებერვლამდე', 'მარტამდე', 'აპრილამდე',
+                    'მაისამდე', 'ივნისამდე', 'ივლისამდე', 'აგვისტომდე',
+                    'სექტემბრამდე', 'ოქტომბრამდე', 'ნოემბრამდე', 'დეკემბრამდე'
+                ];
+                const startText = `${now.getFullYear()} წლის ${now.getDate()} ${monthFrom[now.getMonth()]}`;
+                const endText = `${period.endDate.getFullYear()} წლის ${period.endDate.getDate()} ${monthUntil[period.endDate.getMonth()]}`;
+                document.getElementById('recommendation-modal-period').textContent =
+                    `მოქმედია ${startText} - ${endText} `;
+
+                document.getElementById('recommendation-modal-remaining').innerHTML =
+                    Math.max(0, remaining).toFixed(2);
+                document.getElementById('recommendation-modal-days').innerHTML = period.days;
+                document.getElementById('recommendation-modal-days-card').innerHTML = period.days;
+                document.getElementById('recommendation-modal-result').innerHTML =
+                    daily.toFixed(2);
                 document.getElementById('salary-received-label').textContent =
                     this.getSalaryReceivedLabel(now);
                 document.getElementById('salary-received-checkbox').checked =
@@ -1893,8 +2022,7 @@ calculateStatistics() {
                                 monthlySpent += parseFloat(t.amount) || 0;
                             }
                         }
-                    }
-                });
+                    }                });
 
                 const recommendedDaily = this.calculateDailyBudget(this.calculateRemaining(), now);
 
@@ -2893,8 +3021,7 @@ const setFontNum = (size, style = 'normal') => {
         const totalSpentAll = expenseTx.reduce((s, t) => s + t.amount, 0);
         const totalSpentActive = expenseTx.filter(t => !t.isReserved).reduce((s, t) => s + t.amount, 0);
 
-        // ---------- HEADER (no top rule) ----------
-setFontNum(18, 'bold');
+        // ---------- HEADER (no top rule) ----------setFontNum(18, 'bold');
 doc.setTextColor(15, 23, 42);
 doc.text('ShogiGeld', margin, y + 0.95);
 
@@ -3893,8 +4020,7 @@ renderPlannedList() {
 handlePlannedSubmit(e) {
     e.preventDefault();
     const purpose = document.getElementById('planned-purpose').value.trim();
-    const type = document.getElementById('planned-type').value;
-    const amount = parseFloat(document.getElementById('planned-amount').value);
+    const type = document.getElementById('planned-type').value;    const amount = parseFloat(document.getElementById('planned-amount').value);
     const day = parseInt(document.getElementById('planned-day').value, 10);
     const frequency = parseInt(document.getElementById('planned-frequency').value, 10) || 1;
 
