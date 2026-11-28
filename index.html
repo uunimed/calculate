@@ -3923,41 +3923,90 @@ checkAndGeneratePlannedTransactions(now = new Date()) {
             changed = true;
         }
 
-        const [startYear, startMonth] = plan.startMonthKey.split('-').map(Number);
-        const interval = Number(plan.frequency) || 1;
         const paymentDay = Number(plan.day);
 
-        // ვამოწმებთ ამ თვის და მომდევნო თვის გადახდის თარიღებს.
+        // ვშლით ვადაგასულ დარეზერვებულ გადახდებს.
+        this.state.transactions = this.state.transactions.filter(tx => {
+            if (!tx.isPlanned || tx.plannedId !== plan.id || !tx.isReserved) {
+                return true;
+            }
+
+            const match = /^(\d{4})-(\d{1,2})$/.exec(
+                tx.lastGeneratedMonthForTx || ''
+            );
+
+            // თუ ძველ ჩანაწერს თვე მითითებული არ აქვს, არ ვშლით.
+            if (!match) return true;
+
+            const year = Number(match[1]);
+            const month = Number(match[2]);
+            const lastDay = new Date(year, month, 0).getDate();
+            const dueDate = new Date(
+                year,
+                month - 1,
+                Math.min(paymentDay, lastDay)
+            );
+
+            const removeDate = new Date(dueDate);
+            removeDate.setDate(removeDate.getDate() + 5);
+
+            if (today >= removeDate) {
+                changed = true;
+                return false;
+            }
+
+            return true;
+        });
+
+        const [startYear, startMonth] = plan.startMonthKey
+            .split('-')
+            .map(Number);
+        const interval = Number(plan.frequency) || 1;
+
+        // ვამოწმებთ ამ და მომდევნო თვის თარიღებს.
+        // ეს საჭიროა, როცა გადახდა თვის პირველ რიცხვებშია
+        // და გამოჩენის თარიღი წინა თვეზე է მოდის.
         for (let offset = 0; offset <= 1; offset++) {
-            const paymentMonth = new Date(currentYear, currentMonth - 1 + offset, 1);
+            const paymentMonth = new Date(
+                currentYear,
+                currentMonth - 1 + offset,
+                1
+            );
+
             const paymentYear = paymentMonth.getFullYear();
             const paymentMonthNumber = paymentMonth.getMonth() + 1;
             const paymentMonthKey = `${paymentYear}-${paymentMonthNumber}`;
 
             const elapsedMonths =
-                (paymentYear - startYear) * 12 + paymentMonthNumber - startMonth;
+                (paymentYear - startYear) * 12 +
+                paymentMonthNumber -
+                startMonth;
 
             if (elapsedMonths < 0 || elapsedMonths % interval !== 0) {
                 continue;
             }
 
-            const lastDayOfMonth = new Date(
+            const lastDay = new Date(
                 paymentYear,
                 paymentMonthNumber,
                 0
             ).getDate();
 
-            const actualPaymentDay = Math.min(paymentDay, lastDayOfMonth);
-            const paymentDate = new Date(
+            const dueDate = new Date(
                 paymentYear,
                 paymentMonthNumber - 1,
-                actualPaymentDay
+                Math.min(paymentDay, lastDay)
             );
 
-            const showFromDate = new Date(paymentDate);
+            const showFromDate = new Date(dueDate);
             showFromDate.setDate(showFromDate.getDate() - 3);
 
-            if (today < showFromDate) {
+            const removeDate = new Date(dueDate);
+            removeDate.setDate(removeDate.getDate() + 5);
+
+            // გადახდა აქტიურია მხოლოდ 3 დღით ადრე დაწყებული
+            // პერიოდიდან გადახდის დღიდან მეხუთე დღემდე.
+            if (today < showFromDate || today >= removeDate) {
                 continue;
             }
 
@@ -3967,17 +4016,13 @@ checkAndGeneratePlannedTransactions(now = new Date()) {
                 tx.lastGeneratedMonthForTx === paymentMonthKey
             );
 
-            if (existing && !existing.isReserved) {
-                plan.lastGeneratedMonth = paymentMonthKey;
-                changed = true;
-                break;
-            }
-
             if (existing) {
-                for (const key of ['amount', 'purpose', 'type']) {
-                    if (existing[key] !== plan[key]) {
-                        existing[key] = plan[key];
-                        changed = true;
+                if (existing.isReserved) {
+                    for (const key of ['amount', 'purpose', 'type']) {
+                        if (existing[key] !== plan[key]) {
+                            existing[key] = plan[key];
+                            changed = true;
+                        }
                     }
                 }
 
@@ -4008,7 +4053,6 @@ checkAndGeneratePlannedTransactions(now = new Date()) {
 
     return changed;
 }
-
 
 openSettingsModal() {
     document.getElementById('settings-modal').classList.remove('opacity-0', 'pointer-events-none');
