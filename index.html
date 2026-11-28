@@ -354,7 +354,7 @@
                             <svg class="w-3.5 h-3.5 shrink-0 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                             </svg>
-                            <span id="display-recommendation" class="text-[10px] sm:text-xs font-semibold whitespace-nowrap truncate leading-tight">რეკ.: 0.00 €/დღე</span>
+                            <button type="button" id="display-recommendation" onclick="app.openRecommendationModal()" title="რეკომენდაციის დეტალები" class="text-[10px] sm:text-xs font-semibold whitespace-nowrap truncate leading-tight cursor-pointer hover:text-indigo-700 dark:hover:text-indigo-300">რეკ.: 0.00 €/დღე</button>
                         </div>
                     </div>
                 </div>
@@ -961,6 +961,41 @@
 
     <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
+<div id="recommendation-modal" data-overlay role="dialog" aria-modal="true" aria-label="დღიური რეკომენდაცია"
+    onclick="if (event.target === this) app.closeRecommendationModal()"
+    class="fixed inset-0 z-[90] flex items-center justify-center px-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+    <div id="recommendation-modal-content" class="bg-white dark:bg-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">დღიური რეკომენდაცია</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">გამოთვლა მოქმედებს <span id="recommendation-modal-through" class="font-semibold text-slate-700 dark:text-slate-200"></span>-მდე</p>
+            </div>
+            <button type="button" onclick="app.closeRecommendationModal()" aria-label="დახურვა" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">✕</button>
+        </div>
+        <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 p-5 sm:p-6 mb-5">
+            <p class="text-sm font-medium text-indigo-700 dark:text-indigo-300">რეკომენდებული თანხა დღეში</p>
+            <p id="recommendation-modal-daily" class="mt-2 text-3xl sm:text-4xl font-bold text-indigo-700 dark:text-indigo-300">0.00 € / დღე</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5 mb-5">
+            <h3 class="font-semibold text-slate-900 dark:text-white mb-4">გამოთვლა</h3>
+            <div class="flex flex-wrap items-center gap-2 text-base sm:text-lg">
+                <span id="recommendation-modal-remaining" class="font-semibold text-slate-700 dark:text-slate-200">0.00 €</span>
+                <span class="text-slate-400">÷</span>
+                <span id="recommendation-modal-days" class="font-bold text-amber-600 dark:text-amber-400">0</span>
+                <span class="text-amber-600 dark:text-amber-400">დღე</span>
+                <span class="text-slate-400">=</span>
+                <span id="recommendation-modal-result" class="font-bold text-indigo-700 dark:text-indigo-300">0.00 € / დღე</span>
+            </div>
+            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">დღეების რაოდენობა ცალკე ფერითაა გამოყოფილი.</p>
+        </div>
+        <label class="flex items-center gap-3 rounded-2xl bg-slate-50 dark:bg-slate-900/50 p-4 cursor-pointer">
+            <input type="checkbox" id="salary-received-checkbox" onchange="app.toggleSalaryReceived()" class="w-5 h-5 accent-indigo-600">
+            <span id="salary-received-label" class="font-medium text-slate-800 dark:text-slate-200">ამ თვის ხელფასი ჩაირიცხა</span>
+        </label>
+        <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">მონიშვნისას თანხა მომდევნო თვის ბოლომდე გადანაწილდება. მონიშვნის მოხსნისას გამოთვლა მიმდინარე თვის ბოლომდე დაბრუნდება.</p>
+    </div>
+</div>
+
 <!-- ===== გეგმიური გადახდების MODAL ===== -->
 <div id="planned-modal" data-overlay role="dialog" aria-label="გეგმიური გადახდები" class="fixed inset-0 z-[75] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
     <div id="planned-modal-content" class="bg-white dark:bg-slate-800 w-[calc(100%-1cm)] h-[calc(100%-1cm)] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 flex flex-col overflow-hidden">
@@ -1428,6 +1463,7 @@ constructor() {
         transactions: [],
         piggyTransactions: [],
         plannedTransactions: [],
+        salaryReceivedMonthKey: null,
         editingPlannedId: null,
         deletingPlannedId: null,
         types: ['ზოგადი', 'საკვები', 'ტრანსპორტი', 'კომუნალური'],
@@ -1578,6 +1614,7 @@ getFrequencyLabel(freq) {
                         this.state.transactions = data.transactions || [];
                         this.state.piggyTransactions = data.piggyTransactions || [];
                         this.state.plannedTransactions = data.plannedTransactions || [];
+                        this.state.salaryReceivedMonthKey = data.salaryReceivedMonthKey || null;
                         if (data.types && Array.isArray(data.types)) {
                             this.state.types = data.types;
                         }
@@ -1586,6 +1623,7 @@ getFrequencyLabel(freq) {
                         this.state.transactions = [];
                         this.state.piggyTransactions = [];
                         this.state.plannedTransactions = [];
+                        this.state.salaryReceivedMonthKey = null;
                     }
 
 this.state.transactions.forEach(t => {
@@ -1641,6 +1679,7 @@ db.ref('shogi_app_state').set({
     transactions: this.state.transactions,
     piggyTransactions: this.state.piggyTransactions,
     plannedTransactions: this.state.plannedTransactions,
+    salaryReceivedMonthKey: this.state.salaryReceivedMonthKey,
     types: this.state.types
 }).then(() => {
                     if (this.state.isLoggedIn) callback?.();
@@ -1765,10 +1804,79 @@ normalizeTimestamp(tx) {
                 return total / 100;
             }
 
+            getSalaryReceivedMonthKey(now = new Date()) {
+                return `${now.getFullYear()}-${now.getMonth() + 1}`;
+            }
+
+            getRecommendationPeriod(now = new Date()) {
+                const salaryReceived =
+                    this.state.salaryReceivedMonthKey === this.getSalaryReceivedMonthKey(now);
+                const endDate = salaryReceived
+                    ? new Date(now.getFullYear(), now.getMonth() + 2, 0)
+                    : new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                const startUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+                const endUtc = Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+                const days = Math.round((endUtc - startUtc) / 86400000) + 1;
+                return { salaryReceived, endDate, days };
+            }
+
             calculateDailyBudget(amount, now = new Date()) {
-                const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-                const daysLeft = lastDay - now.getDate() + 1;
-                return Math.max(0, amount) / daysLeft;
+                const { days } = this.getRecommendationPeriod(now);
+                return Math.max(0, amount) / days;
+            }
+
+            getSalaryReceivedLabel(now = new Date()) {
+                const monthNames = [
+                    'იანვრის', 'თებერვლის', 'მარტის', 'აპრილის',
+                    'მაისის', 'ივნისის', 'ივლისის', 'აგვისტოს',
+                    'სექტემბრის', 'ოქტომბრის', 'ნოემბრის', 'დეკემბრის'
+                ];
+                return `${monthNames[now.getMonth()]} ხელფასი ჩაირიცხა`;
+            }
+
+            openRecommendationModal() {
+                this.renderRecommendationModal();
+                document.getElementById('recommendation-modal')
+                    .classList.remove('opacity-0', 'pointer-events-none');
+                document.getElementById('recommendation-modal-content').classList.remove('scale-95');
+                document.getElementById('recommendation-modal-content').classList.add('scale-100');
+            }
+
+            closeRecommendationModal() {
+                document.getElementById('recommendation-modal')
+                    .classList.add('opacity-0', 'pointer-events-none');
+                document.getElementById('recommendation-modal-content').classList.remove('scale-100');
+                document.getElementById('recommendation-modal-content').classList.add('scale-95');
+            }
+
+            toggleSalaryReceived() {
+                const key = this.getSalaryReceivedMonthKey();
+                this.state.salaryReceivedMonthKey =
+                    this.state.salaryReceivedMonthKey === key ? null : key;
+                this.render();
+                this.saveToFirebase();
+            }
+
+            renderRecommendationModal() {
+                const now = new Date();
+                const period = this.getRecommendationPeriod(now);
+                const remaining = this.calculateRemaining();
+                const daily = Math.max(0, remaining) / period.days;
+                document.getElementById('recommendation-modal-daily').textContent =
+                    `${daily.toFixed(2)} € / დღე`;
+                document.getElementById('recommendation-modal-through').textContent =
+                    new Intl.DateTimeFormat('ka-GE', {
+                        day: 'numeric', month: 'long', year: 'numeric'
+                    }).format(period.endDate);
+                document.getElementById('recommendation-modal-remaining').textContent =
+                    `${remaining.toFixed(2)} €`;
+                document.getElementById('recommendation-modal-days').textContent = period.days;
+                document.getElementById('recommendation-modal-result').textContent =
+                    `${daily.toFixed(2)} € / დღე`;
+                document.getElementById('salary-received-label').textContent =
+                    this.getSalaryReceivedLabel(now);
+                document.getElementById('salary-received-checkbox').checked =
+                    period.salaryReceived;
             }
 
 calculateStatistics() {
@@ -2413,6 +2521,7 @@ clearChartSelection() {
 
                 document.getElementById('display-monthly-spent').innerHTML = stats.monthlySpent.toFixed(2);
                 document.getElementById('display-recommendation').textContent = `რეკ.: ${stats.recommendedDaily.toFixed(2)} €/დღე`;
+                this.renderRecommendationModal();
                 document.getElementById('modal-total-display').innerHTML = this.state.totalBudget.toFixed(2);
 
                 const modalRemContainer = document.getElementById('modal-remaining-container');
