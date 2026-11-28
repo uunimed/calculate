@@ -3911,50 +3911,83 @@ confirmDeletePlanned() {
 }
 
 checkAndGeneratePlannedTransactions(now = new Date()) {
-    const year = now.getFullYear();
-    const month = now.getMonth() + 1;
-    const monthKey = `${year}-${month}`;
-    const lastDay = new Date(year, month, 0).getDate();
-    const currentPlans = new Map(this.state.transactions
-        .filter(tx => tx.isPlanned && tx.lastGeneratedMonthForTx === monthKey)
-        .map(tx => [tx.plannedId, tx]));
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1;
+    const currentMonthKey = `${currentYear}-${currentMonth}`;
     let changed = false;
 
     for (const plan of this.state.plannedTransactions) {
         if (!plan.startMonthKey) {
-            plan.startMonthKey = monthKey;
+            plan.startMonthKey = currentMonthKey;
             changed = true;
-        }
-        const existing = currentPlans.get(plan.id);
-        if (existing && !existing.isReserved) {
-            if (plan.lastGeneratedMonth !== monthKey) {
-                plan.lastGeneratedMonth = monthKey;
-                changed = true;
-            }
-            continue;
         }
 
         const [startYear, startMonth] = plan.startMonthKey.split('-').map(Number);
-        const elapsed = (year - startYear) * 12 + month - startMonth;
         const interval = Number(plan.frequency) || 1;
-        const day = Number(plan.day);
-        const due = elapsed >= 0 && elapsed % interval === 0 && day >= 1 &&
-            now.getDate() >= Math.min(day, lastDay);
+        const paymentDay = Number(plan.day);
 
-        if (!due && existing) {
-            this.state.transactions = this.state.transactions.filter(tx => tx !== existing);
-            delete plan.lastGeneratedMonth;
-            changed = true;
-        } else if (due && existing) {
-            for (const key of ['amount', 'purpose', 'type']) {
-                if (existing[key] !== plan[key]) {
-                    existing[key] = plan[key];
-                    changed = true;
-                }
+        // ვამოწმებთ ამ თვის და მომდევნო თვის გადახდის თარიღებს.
+        for (let offset = 0; offset <= 1; offset++) {
+            const paymentMonth = new Date(currentYear, currentMonth - 1 + offset, 1);
+            const paymentYear = paymentMonth.getFullYear();
+            const paymentMonthNumber = paymentMonth.getMonth() + 1;
+            const paymentMonthKey = `${paymentYear}-${paymentMonthNumber}`;
+
+            const elapsedMonths =
+                (paymentYear - startYear) * 12 + paymentMonthNumber - startMonth;
+
+            if (elapsedMonths < 0 || elapsedMonths % interval !== 0) {
+                continue;
             }
-        } else if (due && plan.lastGeneratedMonth !== monthKey) {
+
+            const lastDayOfMonth = new Date(
+                paymentYear,
+                paymentMonthNumber,
+                0
+            ).getDate();
+
+            const actualPaymentDay = Math.min(paymentDay, lastDayOfMonth);
+            const paymentDate = new Date(
+                paymentYear,
+                paymentMonthNumber - 1,
+                actualPaymentDay
+            );
+
+            const showFromDate = new Date(paymentDate);
+            showFromDate.setDate(showFromDate.getDate() - 3);
+
+            if (today < showFromDate) {
+                continue;
+            }
+
+            const existing = this.state.transactions.find(tx =>
+                tx.isPlanned &&
+                tx.plannedId === plan.id &&
+                tx.lastGeneratedMonthForTx === paymentMonthKey
+            );
+
+            if (existing && !existing.isReserved) {
+                plan.lastGeneratedMonth = paymentMonthKey;
+                changed = true;
+                break;
+            }
+
+            if (existing) {
+                for (const key of ['amount', 'purpose', 'type']) {
+                    if (existing[key] !== plan[key]) {
+                        existing[key] = plan[key];
+                        changed = true;
+                    }
+                }
+
+                plan.lastGeneratedMonth = paymentMonthKey;
+                changed = true;
+                break;
+            }
+
             this.state.transactions.push({
-                id: `tx_${now.getTime()}_${plan.id}_${monthKey}`,
+                id: `tx_${now.getTime()}_${plan.id}_${paymentMonthKey}`,
                 type: plan.type,
                 amount: plan.amount,
                 purpose: plan.purpose,
@@ -3964,12 +3997,15 @@ checkAndGeneratePlannedTransactions(now = new Date()) {
                 isReserved: true,
                 isPlanned: true,
                 plannedId: plan.id,
-                lastGeneratedMonthForTx: monthKey
+                lastGeneratedMonthForTx: paymentMonthKey
             });
-            plan.lastGeneratedMonth = monthKey;
+
+            plan.lastGeneratedMonth = paymentMonthKey;
             changed = true;
+            break;
         }
     }
+
     return changed;
 }
 
