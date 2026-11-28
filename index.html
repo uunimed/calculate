@@ -988,7 +988,7 @@
 <div id="recommendation-modal" data-overlay role="dialog" aria-modal="true" aria-label="დღიური ანგარიში"
     onclick="if (event.target === this) app.closeRecommendationModal()"
     class="fixed inset-0 z-[90] flex items-center justify-center px-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
-    <div id="recommendation-modal-content" class="bg-white dark:bg-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 p-4 sm:p-6">
+    <div id="recommendation-modal-content" class="bg-white dark:bg-slate-800 w-full max-w-6xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 p-4 sm:p-6">
         <div class="flex items-start justify-between gap-4 mb-4">
             <div class="flex items-start gap-3">
                 <svg class="w-7 h-7 mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
@@ -997,16 +997,13 @@
                 </svg>
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">დღიური ანგარიში</h2>
-                    <p id="recommendation-modal-period" class="mt-1 text-sm text-slate-500 dark:text-slate-400"></p>
-                </div>
-            </div>
-            <button type="button" onclick="app.closeRecommendationModal()" aria-label="დახურვა" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <p id="recommendation-modal-period" class="mt-1 text-sm text-slate-500 dark:text-slate-400"></p>                </div>            </div>            <button type="button" onclick="app.closeRecommendationModal()" aria-label="დახურვა" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
             <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 p-4 sm:p-5">                <p class="text-sm font-medium text-indigo-700 dark:text-indigo-300">რეკომენდებული თანხა დღეში</p>
                 <div class="mt-2 flex items-baseline gap-2">
                     <span id="recommendation-modal-amount" class="odometer text-5xl sm:text-6xl font-extrabold text-rose-600 dark:text-rose-400">0.00</span>
@@ -1020,6 +1017,29 @@
                     <span class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">დღე</span>
                 </div>
             </div>
+            <div id="planned-consideration-card" class="rounded-2xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 p-4 sm:p-5">
+                <p class="text-sm font-medium text-teal-800 dark:text-teal-300">გეგმიური გადახდების გათვალისწინება</p>
+                <div id="planned-consideration-empty" class="mt-3 text-base sm:text-lg font-semibold text-teal-900 dark:text-teal-100">
+                    გეგმიური გადახდები აღარ არის
+                </div>
+                <div id="planned-consideration-active" class="hidden mt-2">
+                    <div class="flex items-baseline gap-2">
+                        <span id="planned-consideration-daily" class="odometer text-3xl sm:text-4xl font-extrabold text-teal-800 dark:text-teal-200">0.00</span>
+                        <span class="text-xs sm:text-sm font-semibold text-teal-800 dark:text-teal-300">€ / დღე</span>
+                    </div>
+                    <p class="mt-2 text-xs sm:text-sm text-teal-800/80 dark:text-teal-300/80">
+                        გასათვალისწინებელი თანხა:
+                        <span id="planned-consideration-total" class="odometer font-semibold">0.00</span> €
+                    </p>
+                    <p class="mt-1 text-[10px] text-teal-800/80 dark:text-teal-300/80">
+                    </p>
+                    <p class="mt-1 text-xs text-teal-800/80 dark:text-teal-300/80">
+                        (<span id="planned-consideration-balance">0.00</span> −
+                        <span id="planned-consideration-deduction">0.00</span>) ÷
+                        <span id="planned-consideration-days" class="odometer">0</span>
+                    </p>
+                </div>
+            </div>
         </div>
         <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 mb-5">
             <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-3">
@@ -1029,10 +1049,7 @@
                 <div class="min-w-[6.5rem] flex flex-col items-center text-center">
                     <span id="recommendation-modal-remaining" class="odometer text-lg sm:text-xl font-semibold text-slate-700 dark:text-slate-200">0.00</span>
                     <span class="my-1 h-px w-full bg-slate-400 dark:bg-slate-500"></span>
-                    <span class="flex items-baseline gap-1 text-lg sm:text-xl font-semibold text-slate-700 dark:text-slate-200">
-                        <span id="recommendation-modal-days" class="odometer">0</span>
-                        <span class="text-xs font-medium">დღე</span>
-                    </span>
+                    <span id="recommendation-modal-days" class="odometer text-lg sm:text-xl font-semibold text-slate-700 dark:text-slate-200">0</span>
                 </div>
                 <svg class="w-6 h-6 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-label="უდრის" role="img">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 9h14M5 15h14"></path>
@@ -1531,6 +1548,7 @@ constructor() {
         piggyTransactions: [],
         plannedTransactions: [],
         salaryReceivedMonthKey: null,
+        salaryReceivedAt: null,
         editingPlannedId: null,
         deletingPlannedId: null,
         types: ['ზოგადი', 'საკვები', 'ტრანსპორტი', 'კომუნალური'],
@@ -1682,6 +1700,11 @@ getFrequencyLabel(freq) {
                         this.state.piggyTransactions = data.piggyTransactions || [];
                         this.state.plannedTransactions = data.plannedTransactions || [];
                         this.state.salaryReceivedMonthKey = data.salaryReceivedMonthKey || null;
+                        this.state.salaryReceivedAt = data.salaryReceivedAt || null;
+                        if (this.state.salaryReceivedMonthKey === this.getSalaryReceivedMonthKey() && !this.state.salaryReceivedAt) {
+                            this.state.salaryReceivedAt = new Date().toISOString();
+                            needsSave = true;
+                        }
                         if (data.types && Array.isArray(data.types)) {
                             this.state.types = data.types;
                         }
@@ -1691,6 +1714,7 @@ getFrequencyLabel(freq) {
                         this.state.piggyTransactions = [];
                         this.state.plannedTransactions = [];
                         this.state.salaryReceivedMonthKey = null;
+                        this.state.salaryReceivedAt = null;
                     }
 
 this.state.transactions.forEach(t => {
@@ -1747,6 +1771,7 @@ db.ref('shogi_app_state').set({
     piggyTransactions: this.state.piggyTransactions,
     plannedTransactions: this.state.plannedTransactions,
     salaryReceivedMonthKey: this.state.salaryReceivedMonthKey,
+    salaryReceivedAt: this.state.salaryReceivedAt,
     types: this.state.types
 }).then(() => {
                     if (this.state.isLoggedIn) callback?.();
@@ -1928,6 +1953,7 @@ normalizeTimestamp(tx) {
                 }
 
                 this.state.salaryReceivedMonthKey = key;
+                this.state.salaryReceivedAt = new Date().toISOString();
                 this.render();
                 this.saveToFirebase();
             }
@@ -1953,10 +1979,152 @@ normalizeTimestamp(tx) {
 
             confirmSalaryUncheck() {
                 this.state.salaryReceivedMonthKey = null;
+                this.state.salaryReceivedAt = null;
                 this.closeSalaryUncheckConfirmation();
                 this.render();
                 this.saveToFirebase();
             }
+
+            getSalaryPayCycle(now = new Date()) {
+                if (!this.state.salaryReceivedAt) {
+                    return { active: false, days: 0 };
+                }
+
+                const paidAt = new Date(this.state.salaryReceivedAt);
+                if (Number.isNaN(paidAt.getTime())) {
+                    return { active: false, days: 0 };
+                }
+
+                const nextPayday = new Date(paidAt);
+                const paydayDay = paidAt.getDate();
+                nextPayday.setDate(1);                nextPayday.setMonth(nextPayday.getMonth() + 1);
+                const nextMonthLastDay = new Date(
+                    nextPayday.getFullYear(),
+                    nextPayday.getMonth() + 1,
+                    0
+                ).getDate();
+                nextPayday.setDate(Math.min(paydayDay, nextMonthLastDay));
+
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const nextPaydayDay = new Date(
+                    nextPayday.getFullYear(),
+                    nextPayday.getMonth(),
+                    nextPayday.getDate()
+                );
+                const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+                const nextUtc = Date.UTC(
+                    nextPaydayDay.getFullYear(),
+                    nextPaydayDay.getMonth(),
+                    nextPaydayDay.getDate()
+                );
+                const days = Math.max(0, Math.round((nextUtc - todayUtc) / 86400000));
+
+                return {
+                    active: now >= paidAt && now < nextPayday,
+                    paidAt,
+                    nextPayday,
+                    startDay: new Date(paidAt.getFullYear(), paidAt.getMonth(), paidAt.getDate()),
+                    nextPaydayDay,
+                    days
+                };
+            }
+
+            calculateReservedPaymentSummary(now = new Date()) {
+                const cycle = this.getSalaryPayCycle(now);
+                const currentBalance = this.calculateRemaining();
+                const calculationDays = this.getRecommendationPeriod(now).days;
+
+                if (!cycle.active) {
+                    return {
+                        active: false,
+                        total: 0,
+                        currentBalance,
+                        daily: 0,
+                        days: 0,
+                        hasObligations: false
+                    };
+                }
+
+                const plans = this.state.plannedTransactions || [];
+                const byPlanId = new Map(plans.map(plan => [plan.id, plan]));
+                let otherReservedTotal = 0;
+
+                // ყველა აქტიური, არაგეგმიური რეზერვი გათვალისწინებაში შედის.
+                // გეგმიური რეზერვები ქვემოთ, მათი გადახდის თარიღით ითვლება.
+                for (const tx of this.state.transactions) {
+                    if (!tx.isReserved) continue;
+                    if (!tx.isPlanned || !byPlanId.has(tx.plannedId)) {
+                        otherReservedTotal += Number(tx.amount) || 0;
+                    }
+                }
+
+                let plannedReservedTotal = 0;
+
+                // ვითვლით მხოლოდ იმ გეგმიურ გადახდებს, რომელთა თარიღიც
+                // ხელფასის მონიშვნიდან მომდევნო ხელფასამდე პერიოდშია.
+                for (const plan of plans) {
+                    const startKey = plan.startMonthKey;
+                    if (!startKey) continue;
+
+                    const [startYear, startMonth] = startKey.split('-').map(Number);
+                    const frequency = Number(plan.frequency) || 1;
+                    let monthCursor = new Date(
+                        cycle.startDay.getFullYear(),
+                        cycle.startDay.getMonth(),
+                        1
+                    );
+
+                    while (monthCursor < cycle.nextPaydayDay) {
+                        const year = monthCursor.getFullYear();
+                        const month = monthCursor.getMonth() + 1;
+                        const elapsedMonths = (year - startYear) * 12 + month - startMonth;
+
+                        if (elapsedMonths >= 0 && elapsedMonths % frequency === 0) {
+                            const lastDay = new Date(year, month, 0).getDate();
+                            const dueDate = new Date(
+                                year,
+                                month - 1,
+                                Math.min(Number(plan.day) || 1, lastDay)
+                            );
+
+                            if (
+                                dueDate >= cycle.startDay &&
+                                dueDate < cycle.nextPaydayDay
+                            ) {
+                                const monthKey = `${year}-${month}`;
+                                const existing = this.state.transactions.find(tx =>
+                                    tx.isPlanned &&
+                                    tx.plannedId === plan.id &&
+                                    tx.lastGeneratedMonthForTx === monthKey
+                                );
+
+                                if (!existing) {
+                                    plannedReservedTotal += Number(plan.amount) || 0;
+                                } else if (existing.isReserved) {
+                                    plannedReservedTotal += Number(existing.amount) || 0;
+                                }
+                                // გააქტიურებული გეგმიური თანხა უკვე currentBalance-დან
+                                // არის ჩამოკლებული, ამიტომ მეორედ აღარ ვითვლით.
+                            }
+                        }
+
+                        monthCursor = new Date(year, month, 1);
+                    }
+                }
+
+                const total = otherReservedTotal + plannedReservedTotal;
+                const adjustedBalance = currentBalance - total;
+
+                return {
+                    active: true,
+                    total,
+                    currentBalance,
+                    daily: Math.max(0, adjustedBalance) / Math.max(1, calculationDays),
+                    days: calculationDays,
+                    hasObligations: total > 0
+                };
+            }
+
 
             renderRecommendationModal() {
                 const now = new Date();
@@ -2006,6 +2174,26 @@ normalizeTimestamp(tx) {
                     this.getSalaryReceivedLabel(now);
                 document.getElementById('salary-received-checkbox').checked =
                     period.salaryReceived;
+
+                const summary = this.calculateReservedPaymentSummary(now);
+                const showCalculation = summary.active && summary.hasObligations;
+                document.getElementById('planned-consideration-empty')
+                    .classList.toggle('hidden', showCalculation);
+                document.getElementById('planned-consideration-active')
+                    .classList.toggle('hidden', !showCalculation);
+
+                if (showCalculation) {
+                    document.getElementById('planned-consideration-daily').innerHTML =
+                        summary.daily.toFixed(2);
+                    document.getElementById('planned-consideration-total').innerHTML =
+                        summary.total.toFixed(2);
+                    document.getElementById('planned-consideration-balance').textContent =
+                        Math.max(0, summary.currentBalance).toFixed(2);
+                    document.getElementById('planned-consideration-deduction').textContent =
+                        summary.total.toFixed(2);
+                    document.getElementById('planned-consideration-days').innerHTML =
+                        summary.days;
+                }
             }
 
 calculateStatistics() {
@@ -2792,7 +2980,6 @@ piggyHtml += `
                         thStat.classList.add('hidden');
                         tbody.className = "divide-y divide-slate-200 dark:divide-slate-700 text-sm";
                     }
-
                     const palettes = [
                         { row: "bg-blue-50/70 dark:bg-blue-900/40", stats: "bg-blue-100 dark:bg-blue-800/80 text-blue-900 dark:text-blue-100 border-l-4 border-blue-400 dark:border-blue-500" },
                         { row: "bg-green-50/70 dark:bg-green-900/40", stats: "bg-green-100 dark:bg-green-800/80 text-green-900 dark:text-green-100 border-l-4 border-green-400 dark:border-green-500" },
@@ -2876,8 +3063,7 @@ piggyHtml += `
                                         rowBgClass = p.row;
                                     } else {
                                         rowBgClass = isLatest ? "bg-amber-50/60 dark:bg-amber-950/20 hover:bg-amber-50 dark:hover:bg-amber-950/40" : "hover:bg-slate-50/80 dark:hover:bg-slate-700/30";
-                                    }
-                                }
+                                    }                                }
 
                                 const isFirstInGroup = this.state.sortField && !renderedGroupsCount[groupKey];
                                 if (isFirstInGroup) {
@@ -2997,8 +3183,7 @@ async generatePDF() {
             if (size) doc.setFontSize(size);
         };
 const setFontNum = (size, style = 'normal') => {
-    doc.setFont('helvetica', style);
-    if (size) doc.setFontSize(size);
+    doc.setFont('helvetica', style);    if (size) doc.setFontSize(size);
 };
 
         const margin = 0.2;
@@ -3793,8 +3978,7 @@ calculatePiggyPfandTotal() {
                 if (!val) return;
                 if (this.state.types.includes(val) && this.state.types.indexOf(val) !== this.state.editingTypeIndex) {
                     this.showNotification("ასეთი ტიპი უკვე არსებობს.", "error");
-                    return;
-                }
+                    return;                }
                 this.state.types[this.state.editingTypeIndex] = val;
                 this.saveToFirebase(() => {
                     this.render();
@@ -3877,8 +4061,7 @@ calculatePiggyPfandTotal() {
                 document.getElementById('edit-modal-purpose').value = tx.purpose;
                 const editTypeSelect = document.getElementById('edit-modal-type');
                 let optionsHtml = '';
-                this.state.types.forEach(tp => {
-                    optionsHtml += `<option value="${this.escapeHtml(tp)}" ${tp === tx.type ? 'selected' : ''}>${this.escapeHtml(tp)}</option>`;
+                this.state.types.forEach(tp => {                    optionsHtml += `<option value="${this.escapeHtml(tp)}" ${tp === tx.type ? 'selected' : ''}>${this.escapeHtml(tp)}</option>`;
                 });
                 editTypeSelect.innerHTML = optionsHtml;
                 document.getElementById('edit-modal').classList.remove('opacity-0', 'pointer-events-none');
@@ -3997,8 +4180,7 @@ renderPlannedList() {
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                 <td class="py-3 px-6 font-medium text-slate-900 dark:text-white">${this.escapeHtml(pt.purpose)}</td>
                 <td class="py-3 px-6 text-slate-600 dark:text-slate-300">
-                    <span class="px-2.5 py-1 bg-white/50 dark:bg-black/20 rounded-lg text-xs font-medium border border-black/5 dark:border-white/5">${this.escapeHtml(pt.type)}</span>
-                </td>
+                    <span class="px-2.5 py-1 bg-white/50 dark:bg-black/20 rounded-lg text-xs font-medium border border-black/5 dark:border-white/5">${this.escapeHtml(pt.type)}</span>                </td>
                 <td class="py-3 px-6 font-semibold text-rose-600 dark:text-rose-400">${pt.amount.toFixed(2)} €</td>
 <td class="py-3 px-6 text-xs text-slate-500 dark:text-slate-400">${this.getFrequencyLabel(pt.frequency || 1)} — ${pt.day} რიცხვი</td>
                 <td class="py-3 px-6 text-right whitespace-nowrap">
