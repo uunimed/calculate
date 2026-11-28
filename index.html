@@ -997,8 +997,7 @@
                 </svg>
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">დღიური ანგარიში</h2>
-                    <p id="recommendation-modal-period" class="mt-1 text-sm text-slate-500 dark:text-slate-400"></p>                </div>            </div>            <button type="button" onclick="app.closeRecommendationModal()" aria-label="დახურვა" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <p id="recommendation-modal-period" class="mt-1 text-sm text-slate-500 dark:text-slate-400"></p>                </div>            </div>            <button type="button" onclick="app.closeRecommendationModal()" aria-label="დახურვა" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
@@ -1027,12 +1026,15 @@
                         <span id="planned-consideration-daily" class="odometer text-3xl sm:text-4xl font-extrabold text-teal-800 dark:text-teal-200">0.00</span>
                         <span class="text-xs sm:text-sm font-semibold text-teal-800 dark:text-teal-300">€ / დღე</span>
                     </div>
-                    <p class="mt-2 text-xs sm:text-sm text-teal-800/80 dark:text-teal-300/80">
-                        გასათვალისწინებელი თანხა:
-                        <span id="planned-consideration-total" class="odometer font-semibold">0.00</span> €
-                    </p>
-                    <p class="mt-1 text-[10px] text-teal-800/80 dark:text-teal-300/80">
-                    </p>
+                    <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-teal-800/80 dark:text-teal-300/80">
+                        <span>გეგმიური:</span>
+                        <span><span id="planned-consideration-total" class="odometer font-semibold">0.00</span> €</span>
+                        <svg class="h-5 w-2 shrink-0 text-teal-500 dark:text-teal-400" viewBox="0 0 8 20" fill="none" aria-hidden="true">
+                            <path d="M4 1V19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3"></path>
+                        </svg>
+                        <span>ნაშთი:</span>
+                        <span><span id="planned-consideration-after" class="odometer font-bold">0.00</span> €</span>
+                    </div>
                     <p class="mt-1 text-xs text-teal-800/80 dark:text-teal-300/80">
                         (<span id="planned-consideration-balance">0.00</span> −
                         <span id="planned-consideration-deduction">0.00</span>) ÷
@@ -1997,8 +1999,7 @@ normalizeTimestamp(tx) {
 
                 const nextPayday = new Date(paidAt);
                 const paydayDay = paidAt.getDate();
-                nextPayday.setDate(1);                nextPayday.setMonth(nextPayday.getMonth() + 1);
-                const nextMonthLastDay = new Date(
+                nextPayday.setDate(1);                nextPayday.setMonth(nextPayday.getMonth() + 1);                const nextMonthLastDay = new Date(
                     nextPayday.getFullYear(),
                     nextPayday.getMonth() + 1,
                     0
@@ -2187,6 +2188,8 @@ normalizeTimestamp(tx) {
                         summary.daily.toFixed(2);
                     document.getElementById('planned-consideration-total').innerHTML =
                         summary.total.toFixed(2);
+                    document.getElementById('planned-consideration-after').innerHTML =
+                        (summary.currentBalance - summary.total).toFixed(2);
                     document.getElementById('planned-consideration-balance').textContent =
                         Math.max(0, summary.currentBalance).toFixed(2);
                     document.getElementById('planned-consideration-deduction').textContent =
@@ -2997,8 +3000,7 @@ piggyHtml += `
 
                     cycles.forEach(fullCycle => {
                         const cycle = fullCycle.filter(tx => visibleSet.has(tx));
-                        if (cycle.length === 0) return;
-                        if (cycle.length === 1 && (cycle[0].type === 'topup' || cycle[0].type === 'base_set' || cycle[0].type === 'piggy_cashout')) {
+                        if (cycle.length === 0) return;                        if (cycle.length === 1 && (cycle[0].type === 'topup' || cycle[0].type === 'base_set' || cycle[0].type === 'piggy_cashout')) {
                             const tx = cycle[0];
                             let message = '';
                             if (tx.type === 'topup') message = `ბიუჯეტის შევსება: +${tx.amount.toFixed(2)} €`;
@@ -3997,8 +3999,7 @@ calculatePiggyPfandTotal() {
                 this.state.deletingTypeIndex = null;
                 document.getElementById('delete-type-modal').classList.add('opacity-0', 'pointer-events-none');
                 document.getElementById('delete-type-modal-content').classList.remove('scale-100');
-                document.getElementById('delete-type-modal-content').classList.add('scale-95');
-            }
+                document.getElementById('delete-type-modal-content').classList.add('scale-95');            }
             confirmDeleteType() {
                 if (this.state.deletingTypeIndex === null) return;
                 this.state.types.splice(this.state.deletingTypeIndex, 1);
