@@ -983,7 +983,27 @@
         </div>
     </div>
 
-    <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="edit-datetime-modal" data-overlay role="dialog" aria-modal="true" aria-labelledby="edit-datetime-title"
+    class="fixed inset-0 z-[85] flex items-center justify-center px-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+    <div id="edit-datetime-modal-content" class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-6 shadow-2xl transform scale-95 transition-transform duration-200">
+        <h2 id="edit-datetime-title" class="text-lg font-semibold text-slate-900 dark:text-white">თარიღისა და დროის შეცვლა</h2>
+        <form onsubmit="app.saveDateTimeEdit(event)" class="mt-4 space-y-4">
+            <div>
+                <label for="edit-datetime-input" class="block text-sm font-medium text-slate-700 dark:text-slate-300">თარიღი და დრო</label>
+                <input id="edit-datetime-input" type="datetime-local" required
+                    class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="app.closeDateTimeEditModal()"
+                    class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-medium text-slate-700 dark:bg-slate-700 dark:text-slate-200">გაუქმება</button>
+                <button type="submit"
+                    class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700">შენახვა</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toast-container" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
 <div id="recommendation-modal" data-overlay role="dialog" aria-modal="true" aria-label="დღიური ანგარიში"
     onclick="if (event.target === this) app.closeRecommendationModal()"
@@ -2033,18 +2053,18 @@ normalizeTimestamp(tx) {
             calculateReservedPaymentSummary(now = new Date()) {
                 const cycle = this.getSalaryPayCycle(now);
                 const currentBalance = this.calculateRemaining();
-                const calculationDays = this.getRecommendationPeriod(now).days;
-
-                if (!cycle.active) {
-                    return {
-                        active: false,
-                        total: 0,
-                        currentBalance,
-                        daily: 0,
-                        days: 0,
-                        hasObligations: false
-                    };
-                }
+                const recommendationPeriod = this.getRecommendationPeriod(now);
+                const calculationDays = recommendationPeriod.days;
+                const periodStart = cycle.active
+                    ? cycle.startDay
+                    : new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const periodEndExclusive = cycle.active
+                    ? cycle.nextPaydayDay
+                    : new Date(
+                        recommendationPeriod.endDate.getFullYear(),
+                        recommendationPeriod.endDate.getMonth(),
+                        recommendationPeriod.endDate.getDate() + 1
+                    );
 
                 const plans = this.state.plannedTransactions || [];
                 const byPlanId = new Map(plans.map(plan => [plan.id, plan]));
@@ -2062,7 +2082,7 @@ normalizeTimestamp(tx) {
                 let plannedReservedTotal = 0;
 
                 // ვითვლით მხოლოდ იმ გეგმიურ გადახდებს, რომელთა თარიღიც
-                // ხელფასის მონიშვნიდან მომდევნო ხელფასამდე პერიოდშია.
+                // მოქმედ საანგარიშო პერიოდშია (ხელფასის ციკლი ან თვის ბოლომდე).
                 for (const plan of plans) {
                     const startKey = plan.startMonthKey;
                     if (!startKey) continue;
@@ -2070,12 +2090,12 @@ normalizeTimestamp(tx) {
                     const [startYear, startMonth] = startKey.split('-').map(Number);
                     const frequency = Number(plan.frequency) || 1;
                     let monthCursor = new Date(
-                        cycle.startDay.getFullYear(),
-                        cycle.startDay.getMonth(),
+                        periodStart.getFullYear(),
+                        periodStart.getMonth(),
                         1
                     );
 
-                    while (monthCursor < cycle.nextPaydayDay) {
+                    while (monthCursor < periodEndExclusive) {
                         const year = monthCursor.getFullYear();
                         const month = monthCursor.getMonth() + 1;
                         const elapsedMonths = (year - startYear) * 12 + month - startMonth;
@@ -2089,8 +2109,8 @@ normalizeTimestamp(tx) {
                             );
 
                             if (
-                                dueDate >= cycle.startDay &&
-                                dueDate < cycle.nextPaydayDay
+                                dueDate >= periodStart &&
+                                dueDate < periodEndExclusive
                             ) {
                                 const monthKey = `${year}-${month}`;
                                 const existing = this.state.transactions.find(tx =>
@@ -3092,7 +3112,14 @@ piggyHtml += `
 ${tx.isReserved ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 dark:text-rose-400 mt-0.5"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>დარეზერვებულია</span>' : ''}
                                         </td>
                                         <td class="py-4 px-6 font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">${tx.remainingAfter.toFixed(2)} €</td>
-                                        <td class="py-4 px-6 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${this.escapeHtml(tx.timestamp)}</td>
+                                        <td class="py-4 px-6 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                    <button type="button"
+                                        onclick="app.openDateTimeEditModal(${this.escapeHtml(JSON.stringify(tx.id))})"
+                                        title="თარიღისა და დროის შეცვლა"
+                                        class="rounded-md text-left hover:text-indigo-600 hover:underline dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        ${this.escapeHtml(tx.timestamp)}
+                                    </button>
+                                </td>
                                 `;
 
                                 if (this.state.sortField) {
@@ -4051,6 +4078,62 @@ calculatePiggyPfandTotal() {
                 }, () => {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalBtnHTML;
+                });
+            }
+
+            openDateTimeEditModal(id) {
+                const tx = this.state.transactions.find(item => item.id === id);
+                if (!tx) return;
+
+                const date = this.getTxDate(tx) || new Date();
+                const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+                    .toISOString()
+                    .slice(0, 16);
+
+                this.state.editingDateTimeId = id;
+                document.getElementById('edit-datetime-input').value = localDate;
+                document.getElementById('edit-datetime-modal')
+                    .classList.remove('opacity-0', 'pointer-events-none');
+                document.getElementById('edit-datetime-modal-content')
+                    .classList.remove('scale-95');
+                document.getElementById('edit-datetime-modal-content')
+                    .classList.add('scale-100');
+            }
+
+            closeDateTimeEditModal() {
+                this.state.editingDateTimeId = null;
+                document.getElementById('edit-datetime-modal')
+                    .classList.add('opacity-0', 'pointer-events-none');
+                document.getElementById('edit-datetime-modal-content')
+                    .classList.remove('scale-100');
+                document.getElementById('edit-datetime-modal-content')
+                    .classList.add('scale-95');
+            }
+
+            saveDateTimeEdit(event) {
+                event.preventDefault();
+                const value = document.getElementById('edit-datetime-input').value;
+                const date = value ? new Date(value) : null;
+                if (!date || Number.isNaN(date.getTime())) {
+                    this.showNotification("გთხოვთ აირჩიოთ სწორი თარიღი და დრო.", "error");
+                    return;
+                }
+
+                const tx = this.state.transactions.find(item =>
+                    item.id === this.state.editingDateTimeId
+                );
+                if (!tx) {
+                    this.closeDateTimeEditModal();
+                    return;
+                }
+
+                tx.rawDate = date.toISOString();
+                tx.timestamp = this.formatDateTime(date);
+                this.recalculateBalances();
+                this.saveToFirebase(() => {
+                    this.render();
+                    this.closeDateTimeEditModal();
+                    this.showNotification("თარიღი და დრო განახლდა.", "success");
                 });
             }
 
