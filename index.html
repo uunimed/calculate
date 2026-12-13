@@ -349,7 +349,7 @@
                             <div><span id="display-remaining-budget" class="odometer">0</span> €</div>
                         </h3>
                     </div>
-                    <div class="flex items-center gap-2">
+<div class="flex items-center gap-2">
                         <button onclick="app.openPiggyModal()" aria-label="ყულაბა" title="ყულაბა" class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center hover:scale-105 transition-transform">
                             <svg class="h-9 w-9" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M7 16.5c-3 .5-4.5-1.3-3.6-3.2"/>
@@ -358,11 +358,11 @@
                         <circle cx="23" cy="15.5" r="1" fill="currentColor" stroke="none"/>
                     </svg>
                         </button>
-                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <button type="button" onclick="app.openBankModal()" aria-label="საბანკო ოპერაციები" title="საბანკო ოპერაციები" class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                             </svg>
-                        </div>
+                        </button>
                     </div>
                 </div>
                 <div class="bg-indigo-50/50 dark:bg-slate-800 p-6 rounded-2xl border border-indigo-100 dark:border-slate-700 shadow-sm flex flex-col justify-center">
@@ -1102,6 +1102,178 @@
     </div>
 </div>
 
+<!-- ===== საბანკო ოპერაციების MODAL ===== -->
+<div id="bank-modal" data-overlay role="dialog" aria-modal="true" aria-label="საბანკო ოპერაციები"
+    onclick="if (event.target === this) app.closeBankModal()"
+    class="fixed inset-0 z-[75] flex items-center justify-center p-[1cm] bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+    <div id="bank-modal-content" class="bg-white dark:bg-slate-800 w-full h-full max-h-full rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 flex flex-col overflow-hidden">
+        <!-- Header -->
+        <div class="px-6 sm:px-8 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2.5">
+                <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                </svg>
+                <span>საბანკო ოპერაციები</span>
+            </h3>
+            <button type="button" onclick="app.closeBankModal()" aria-label="დახურვა" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 sm:p-8 space-y-6 flex-1 overflow-y-auto">
+            <!-- დამატების / რედაქტირების ფორმა -->
+            <div class="bg-emerald-50/50 dark:bg-emerald-950/20 p-5 sm:p-6 rounded-2xl border border-emerald-200/60 dark:border-emerald-800/40 space-y-4">
+                <h4 id="bank-form-title" class="text-base font-semibold text-slate-800 dark:text-slate-200">დამატება</h4>
+                <form onsubmit="app.handleBankSubmit(event)" class="space-y-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                            <label for="bank-recipient" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">მიმღები</label>
+                            <input type="text" id="bank-recipient" required placeholder=""
+                                class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white font-medium text-sm">
+                        </div>
+                        <div>
+                            <label for="bank-purpose" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">დანიშნულება</label>
+                            <input type="text" id="bank-purpose" required placeholder=""
+                                class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white font-medium text-sm">
+                        </div>
+                        <div>
+                            <label for="bank-amount" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">თანხა</label>
+                            <div class="relative">
+                                <input type="number" step="0.01" inputmode="decimal" min="0.01" id="bank-amount" required
+                                    class="w-full pl-4 pr-10 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white font-medium text-sm">
+                                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400 font-semibold">€</div>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="bank-date" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">თარიღი</label>
+                            <input type="date" id="bank-date" required
+                                class="w-full px-3.5 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white font-medium text-sm">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-1">
+                        <div id="bank-cancel-edit-container"></div>
+                        <button type="submit" id="bank-submit-btn" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 text-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                            <span id="bank-submit-label">დამატება</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ცხრილი (5 ჩანაწერის შემდეგ სქროლით) + ჯამების Footer -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="max-h-[305px] overflow-y-auto overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 shadow-sm text-slate-400 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="py-3 px-4 sm:px-5 whitespace-nowrap">მიმღები</th>
+                                <th class="py-3 px-4 sm:px-5 whitespace-nowrap">დანიშნულება</th>
+                                <th class="py-3 px-4 sm:px-5 whitespace-nowrap">გასესხების თარიღი</th>
+                                <th class="py-3 px-4 sm:px-5 whitespace-nowrap">თანხა</th>
+                                <th class="py-3 px-4 sm:px-5 whitespace-nowrap">დაბრუნების თარიღი</th>
+                                <th class="py-3 px-4 sm:px-5 whitespace-nowrap">სტატუსი</th>
+                                <th class="py-3 px-4 sm:px-5 text-right whitespace-nowrap">მოქმედება</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bank-tbody" class="divide-y divide-slate-200 dark:divide-slate-700 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <div id="bank-empty" class="hidden py-10 text-center">
+                    <p class="text-sm text-slate-400">ოპერაციები არ არის</p>
+                </div>
+
+                <!-- ცხრილის Footer (ჯამები) -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 px-5 py-4 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-700">
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">აქტიური მსესხებელი</span>
+                        <span id="bank-footer-people" class="text-lg font-bold text-slate-900 dark:text-white">0 ადამიანი</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">სულ გასესხებული</span>
+                        <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400"><span id="bank-footer-total-lent">0.00</span> €</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">დაბრუნებული</span>
+                        <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400"><span id="bank-footer-returned">0.00</span> €</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">დასაბრუნებელი</span>
+                        <span class="text-lg font-bold text-rose-600 dark:text-rose-400"><span id="bank-footer-outstanding">0.00</span> €</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- კალკულაციები (მთავარი გვერდის ნაშთის შეუცვლელად) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- ვარიანტი 1: ნაშთი - გასესხებული / დარჩენილი დღეები -->
+                <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/50 p-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-indigo-800 dark:text-indigo-300">ნაშთი სულ</p>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">
+                            <span id="bank-calc1-days-badge">0</span> დღე
+                        </span>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <span id="bank-calc1-daily" class="text-3xl sm:text-4xl font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">0.00</span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">€ / დღე</span>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                        <span>ნაშთი: <strong id="bank-calc1-balance">0.00</strong> €</span>
+                        <span>გასესხებული: <strong id="bank-calc1-lent" class="text-rose-600 dark:text-rose-400">0.00</strong> €</span>
+                        <span>დარჩენილი: <strong id="bank-calc1-after" class="text-emerald-700 dark:text-emerald-400">0.00</strong> €</span>
+                    </div>
+                    <p id="bank-calc1-formula" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">(0.00 − 0.00) ÷ 1</p>
+                </div>
+
+                <!-- ვარიანტი 2: ნაშთი - გეგმიურები - გასესხებული / დარჩენილი დღეები -->
+                <div class="rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/50 p-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-teal-800 dark:text-teal-300">ნაშთი</p>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300">
+                            <span id="bank-calc2-days-badge">0</span> დღე
+                        </span>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <span id="bank-calc2-daily" class="text-3xl sm:text-4xl font-extrabold text-teal-800 dark:text-teal-200 tabular-nums">0.00</span>
+                        <span class="text-xs sm:text-sm font-semibold text-teal-800/80 dark:text-teal-300">€ / დღე</span>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-teal-900/80 dark:text-teal-200/80">
+                        <span>გეგმიური: <strong id="bank-calc2-planned">0.00</strong> €</span>
+                        <span>გასესხებული: <strong id="bank-calc2-lent" class="text-rose-600 dark:text-rose-400">0.00</strong> €</span>
+                        <span>ნაშთი: <strong id="bank-calc2-after">0.00</strong> €</span>
+                    </div>
+                    <p id="bank-calc2-formula" class="mt-1.5 text-xs text-teal-800/75 dark:text-teal-300/75 tabular-nums">(0.00 − 0.00 − 0.00) ÷ 1</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 sm:px-8 py-4 bg-slate-50 dark:bg-slate-900/40 border-t border-slate-200 dark:border-slate-700 flex justify-end shrink-0">
+            <button type="button" onclick="app.closeBankModal()" class="px-6 py-2.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors text-sm">დახურვა</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== საბანკო ოპერაციის წაშლის დადასტურების MODAL ===== -->
+<div id="delete-bank-modal" data-overlay role="dialog" aria-modal="true" aria-label="ოპერაციის წაშლა"
+    onclick="if (event.target === this) app.closeDeleteBankModal()"
+    class="fixed inset-0 z-[78] flex items-center justify-center px-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+    <div id="delete-bank-modal-content" class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 p-6 text-center">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">წაშლის დადასტურება</h3>
+        <p id="delete-bank-modal-text" class="text-sm text-slate-500 dark:text-slate-400 mb-6">დარწმუნებული ხართ, რომ გსურთ წაშლა?</p>
+        <div class="flex items-center justify-center gap-3">
+            <button type="button" onclick="app.closeDeleteBankModal()" class="px-5 py-2.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors text-sm">გაუქმება</button>
+            <button type="button" onclick="app.confirmDeleteBankOperation()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded-xl transition-colors text-sm">წაშლა</button>
+        </div>
+    </div>
+</div>
+
 <!-- ===== გეგმიური გადახდების MODAL ===== -->
 <div id="planned-modal" data-overlay role="dialog" aria-label="გეგმიური გადახდები" class="fixed inset-0 z-[75] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
     <div id="planned-modal-content" class="bg-white dark:bg-slate-800 w-[calc(100%-1cm)] h-[calc(100%-1cm)] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transform scale-95 transition-transform duration-300 flex flex-col overflow-hidden">
@@ -1569,6 +1741,9 @@ constructor() {
         transactions: [],
         piggyTransactions: [],
         plannedTransactions: [],
+        bankOperations: [],
+        editingBankId: null,
+        deletingBankId: null,
         salaryReceivedMonthKey: null,
         salaryReceivedAt: null,
         editingPlannedId: null,
@@ -1773,29 +1948,47 @@ this.state.transactions.forEach(t => {
 if (needsSave || plansChanged) {
     this.saveToFirebase();
 }
-                };
+};
                 this.stateRef.on('value', this.stateListener, error => {
                     console.error('Firebase read failed:', error);
                     this.showNotification('მონაცემთა ბაზასთან კავშირის შეცდომა.', 'error');
                 });
-            }
 
-            stopFirebaseListener() {
+                this.bankRef = db.ref('shogi_bank_operations');
+                this.bankListener = (snapshot) => {
+                    const raw = snapshot.val();
+                    if (Array.isArray(raw)) {
+                        this.state.bankOperations = raw.filter(Boolean);
+                    } else if (raw && typeof raw === 'object') {
+                        this.state.bankOperations = Object.values(raw).filter(Boolean);
+                    } else {
+                        this.state.bankOperations = [];
+                    }
+                    this.renderBankModal();
+                };
+                this.bankRef.on('value', this.bankListener, error => {
+                    console.error('Firebase bank read failed:', error);
+                });
+            }
+stopFirebaseListener() {
                 if (this.stateRef && this.stateListener) this.stateRef.off('value', this.stateListener);
+                if (this.bankRef && this.bankListener) this.bankRef.off('value', this.bankListener);
                 this.stateRef = null;
                 this.stateListener = null;
+                this.bankRef = null;
+                this.bankListener = null;
             }
 
-            saveToFirebase(callback, onFailure) {
-db.ref('shogi_app_state').set({
-    totalBudget: this.state.totalBudget,
-    transactions: this.state.transactions,
-    piggyTransactions: this.state.piggyTransactions,
-    plannedTransactions: this.state.plannedTransactions,
-    salaryReceivedMonthKey: this.state.salaryReceivedMonthKey,
-    salaryReceivedAt: this.state.salaryReceivedAt,
-    types: this.state.types
-}).then(() => {
+saveToFirebase(callback, onFailure) {
+                db.ref('shogi_app_state').set({
+                    totalBudget: this.state.totalBudget,
+                    transactions: this.state.transactions,
+                    piggyTransactions: this.state.piggyTransactions,
+                    plannedTransactions: this.state.plannedTransactions,
+                    salaryReceivedMonthKey: this.state.salaryReceivedMonthKey,
+                    salaryReceivedAt: this.state.salaryReceivedAt,
+                    types: this.state.types
+                }).then(() => {
                     if (this.state.isLoggedIn) callback?.();
                 }, error => {
                     console.error("Firebase write failed: ", error);
@@ -1803,6 +1996,18 @@ db.ref('shogi_app_state').set({
                         onFailure?.();
                         this.render();
                         this.showNotification('ცვლილების შენახვა ვერ მოხერხდა. სცადეთ ხელახლა.', 'error');
+                    }
+                });
+            }
+
+            saveBankOperations(callback) {
+                db.ref('shogi_bank_operations').set(this.state.bankOperations).then(() => {
+                    if (this.state.isLoggedIn) callback?.();
+                }, error => {
+                    console.error("Firebase bank write failed: ", error);
+                    if (this.state.isLoggedIn) {
+                        this.renderBankModal();
+                        this.showNotification('საბანკო ოპერაციის შენახვა ვერ მოხერხდა.', 'error');
                     }
                 });
             }
@@ -2953,6 +3158,7 @@ piggyHtml += `
                 }
 
                 this.renderHistory();
+                this.renderBankModal();
             }
 
             renderHistory() {
@@ -4527,8 +4733,10 @@ checkAndGeneratePlannedTransactions(now = new Date()) {
                     }
                 }
 
-                plan.lastGeneratedMonth = paymentMonthKey;
-                changed = true;
+if (plan.lastGeneratedMonth !== paymentMonthKey) {
+                    plan.lastGeneratedMonth = paymentMonthKey;
+                    changed = true;
+                }
                 break;
             }
 
@@ -4553,6 +4761,303 @@ checkAndGeneratePlannedTransactions(now = new Date()) {
     }
 
     return changed;
+}
+
+// ==================== საბანკო ოპერაციები ====================
+
+getTodayIsoDate() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+formatIsoDate(isoDate) {
+    if (!isoDate) return '—';
+    const parts = String(isoDate).split('-');
+    if (parts.length !== 3) return isoDate;
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+}
+
+openBankModal() {
+    this.resetBankForm();
+    this.renderBankModal();
+    document.getElementById('bank-modal').classList.remove('opacity-0', 'pointer-events-none');
+    document.getElementById('bank-modal-content').classList.remove('scale-95');
+    document.getElementById('bank-modal-content').classList.add('scale-100');
+}
+
+closeBankModal() {
+    this.resetBankForm();
+    document.getElementById('bank-modal').classList.add('opacity-0', 'pointer-events-none');
+    document.getElementById('bank-modal-content').classList.remove('scale-100');
+    document.getElementById('bank-modal-content').classList.add('scale-95');
+}
+
+resetBankForm() {
+    this.state.editingBankId = null;
+    document.getElementById('bank-form-title').textContent = 'დამატება';
+    document.getElementById('bank-submit-label').textContent = 'დამატება';
+    document.getElementById('bank-cancel-edit-container').innerHTML = '';
+    document.getElementById('bank-recipient').value = '';
+    document.getElementById('bank-purpose').value = '';
+    document.getElementById('bank-amount').value = '';
+    document.getElementById('bank-date').value = this.getTodayIsoDate();
+}
+
+handleBankSubmit(e) {
+    e.preventDefault();
+    const recipient = document.getElementById('bank-recipient').value.trim();
+    const purpose = document.getElementById('bank-purpose').value.trim();
+    const amount = parseFloat(document.getElementById('bank-amount').value);
+    const date = document.getElementById('bank-date').value;
+
+    if (!recipient || !purpose || !Number.isFinite(amount) || amount <= 0 || !date) {
+        this.showNotification('გთხოვთ შეავსოთ ყველა სავალდებულო ველი სწორად.', 'error');
+        return;
+    }
+
+    if (this.state.editingBankId) {
+        const op = this.state.bankOperations.find(item => item.id === this.state.editingBankId);
+        if (op) {
+            op.recipient = recipient;
+            op.purpose = purpose;
+            op.amount = amount;
+            op.date = date;
+        }
+        this.saveBankOperations(() => {
+            this.resetBankForm();
+            this.renderBankModal();
+            this.showNotification('საბანკო ოპერაცია განახლდა.', 'success');
+        });
+    } else {
+        this.state.bankOperations.push({
+            id: 'bank_' + Date.now(),
+            recipient,
+            purpose,
+            amount,
+            date,
+            returnDate: '',
+            status: 'active',
+            createdAt: this.getFormattedTime()
+        });
+        this.saveBankOperations(() => {
+            this.resetBankForm();
+            this.renderBankModal();
+            this.showNotification('საბანკო ოპერაცია დაემატა.', 'success');
+        });
+    }
+}
+
+editBankOperation(id) {
+    const op = this.state.bankOperations.find(item => item.id === id);
+    if (!op) return;
+
+    this.state.editingBankId = id;
+    document.getElementById('bank-form-title').textContent = 'ოპერაციის რედაქტირება';
+    document.getElementById('bank-submit-label').textContent = 'შენახვა';
+    document.getElementById('bank-recipient').value = op.recipient || '';
+    document.getElementById('bank-purpose').value = op.purpose || '';
+    document.getElementById('bank-amount').value = op.amount;
+    document.getElementById('bank-date').value = op.date || this.getTodayIsoDate();
+    document.getElementById('bank-cancel-edit-container').innerHTML = `
+        <button type="button" onclick="app.resetBankForm()" class="px-5 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors text-sm">გაუქმება</button>
+    `;
+    document.getElementById('bank-recipient').focus();
+}
+
+toggleBankReturned(id) {
+    const op = this.state.bankOperations.find(item => item.id === id);
+    if (!op || op.status === 'deleted') return;
+
+    if (op.status === 'returned') {
+        op.status = 'active';
+        op.returnDate = '';
+    } else {
+        op.status = 'returned';
+        op.returnDate = this.getTodayIsoDate();
+    }
+
+    this.saveBankOperations(() => {
+        this.renderBankModal();
+        this.showNotification(
+            op.status === 'returned' ? 'თანხა მოინიშნა როგორც დაბრუნებული.' : 'სტატუსი დაბრუნდა „დასაბრუნებელზე“.',
+            op.status === 'returned' ? 'success' : 'info'
+        );
+    });
+}
+
+restoreBankOperation(id) {
+    const op = this.state.bankOperations.find(item => item.id === id);
+    if (!op) return;
+    op.status = 'active';
+    this.saveBankOperations(() => {
+        this.renderBankModal();
+        this.showNotification('ჩანაწერი აღდგენილია.', 'success');
+    });
+}
+
+deleteBankOperation(id) {
+    const op = this.state.bankOperations.find(item => item.id === id);
+    if (!op) return;
+    this.state.deletingBankId = id;
+    document.getElementById('delete-bank-modal-text').textContent = op.status === 'deleted'
+        ? 'ეს ჩანაწერი უკვე წაშლილია. გსურთ სიიდან სამუდამოდ ამოშლა?'
+        : 'ჩანაწერი მოინიშნება სტატუსით „წაიშალა“ და გამოირიცხება ჯამებიდან.';
+    document.getElementById('delete-bank-modal').classList.remove('opacity-0', 'pointer-events-none');
+    document.getElementById('delete-bank-modal-content').classList.remove('scale-95');
+    document.getElementById('delete-bank-modal-content').classList.add('scale-100');
+}
+
+closeDeleteBankModal() {
+    this.state.deletingBankId = null;
+    document.getElementById('delete-bank-modal').classList.add('opacity-0', 'pointer-events-none');
+    document.getElementById('delete-bank-modal-content').classList.remove('scale-100');
+    document.getElementById('delete-bank-modal-content').classList.add('scale-95');
+}
+
+confirmDeleteBankOperation() {
+    if (!this.state.deletingBankId) return;
+    const op = this.state.bankOperations.find(item => item.id === this.state.deletingBankId);
+    if (!op) {
+        this.closeDeleteBankModal();
+        return;
+    }
+
+    if (op.status === 'deleted') {
+        this.state.bankOperations = this.state.bankOperations.filter(item => item.id !== op.id);
+    } else {
+        op.status = 'deleted';
+    }
+
+    if (this.state.editingBankId === op.id) this.resetBankForm();
+
+    this.saveBankOperations(() => {
+        this.renderBankModal();
+        this.closeDeleteBankModal();
+        this.showNotification('ჩანაწერი განახლდა.', 'info');
+    });
+}
+
+renderBankModal() {
+    const tbody = document.getElementById('bank-tbody');
+    const empty = document.getElementById('bank-empty');
+    if (!tbody) return;
+
+    const ops = this.state.bankOperations || [];
+
+    if (ops.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+    } else {
+        empty.classList.add('hidden');
+        let html = '';
+
+        [...ops].reverse().forEach(op => {
+            const isReturned = op.status === 'returned';
+            const isDeleted = op.status === 'deleted';
+
+            let statusBadge = '';
+            if (isDeleted) {
+                statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">წაიშალა</span>`;
+            } else if (isReturned) {
+                statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">დაბრუნდა</span>`;
+            } else {
+                statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">დასაბრუნებელია</span>`;
+            }
+
+            const rowClass = isDeleted
+                ? 'bg-slate-50/70 dark:bg-slate-900/40 opacity-60'
+                : isReturned
+                    ? 'bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30'
+                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
+
+            const strikeClass = isDeleted ? 'line-through' : '';
+
+            html += `
+                <tr class="transition-colors ${rowClass}">
+                    <td class="py-3 px-4 sm:px-5 font-semibold text-slate-900 dark:text-white ${strikeClass}">${this.escapeHtml(op.recipient)}</td>
+                    <td class="py-3 px-4 sm:px-5 text-slate-600 dark:text-slate-300 ${strikeClass}">${this.escapeHtml(op.purpose)}</td>
+                    <td class="py-3 px-4 sm:px-5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${this.escapeHtml(this.formatIsoDate(op.date))}</td>
+                    <td class="py-3 px-4 sm:px-5 font-bold whitespace-nowrap ${isReturned ? 'text-emerald-600 dark:text-emerald-400' : isDeleted ? 'text-slate-400 line-through' : 'text-rose-600 dark:text-rose-400'}">${Number(op.amount || 0).toFixed(2)} €</td>
+                    <td class="py-3 px-4 sm:px-5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${this.escapeHtml(this.formatIsoDate(op.returnDate))}</td>
+                    <td class="py-3 px-4 sm:px-5 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-3 px-4 sm:px-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            ${!isDeleted ? `
+                                <button type="button" onclick="app.toggleBankReturned(${this.escapeHtml(JSON.stringify(op.id))})"
+                                    title="${isReturned ? 'დაბრუნებულის მოხსნა' : 'დაბრუნდა'}"
+                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1 ${isReturned ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600' : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/60'}">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                                </button>
+                                <button type="button" onclick="app.editBankOperation(${this.escapeHtml(JSON.stringify(op.id))})" aria-label="რედაქტირება" title="რედაქტირება" class="p-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                </button>
+                            ` : `
+                                <button type="button" onclick="app.restoreBankOperation(${this.escapeHtml(JSON.stringify(op.id))})" aria-label="აღდგენა" title="აღდგენა" class="p-1.5 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0114.9-2M20 15a8 8 0 01-14.9 2"></path></svg>
+                                </button>
+                            `}
+                            <button type="button" onclick="app.deleteBankOperation(${this.escapeHtml(JSON.stringify(op.id))})" aria-label="წაშლა" title="${isDeleted ? 'სამუდამოდ წაშლა' : 'წაშლა'}" class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2.25 2.25 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tbody.innerHTML = html;
+    }
+
+    // ---- Footer-ის ჯამები ----
+    const activeOps = ops.filter(op => op.status === 'active');
+    const returnedOps = ops.filter(op => op.status === 'returned');
+    const uniqueDebtors = new Set(activeOps.map(op => String(op.recipient || '').trim().toLocaleLowerCase('ka')).filter(Boolean));
+
+    const outstandingSum = activeOps.reduce((sum, op) => sum + (Number(op.amount) || 0), 0);
+    const returnedSum = returnedOps.reduce((sum, op) => sum + (Number(op.amount) || 0), 0);
+    const totalLentSum = outstandingSum + returnedSum;
+
+    document.getElementById('bank-footer-people').textContent = `${uniqueDebtors.size} ადამიანი`;
+    document.getElementById('bank-footer-total-lent').textContent = totalLentSum.toFixed(2);
+    document.getElementById('bank-footer-returned').textContent = returnedSum.toFixed(2);
+    document.getElementById('bank-footer-outstanding').textContent = outstandingSum.toFixed(2);
+
+    // ---- კალკულაციები ----
+    const now = new Date();
+    const remaining = this.calculateRemaining();
+    const period = this.getRecommendationPeriod(now);
+    const days = Math.max(1, period.days);
+    const plannedSummary = this.calculateReservedPaymentSummary(now);
+    const plannedTotal = plannedSummary.total || 0;
+
+    // ვარიანტი 1: (ნაშთი - დასაბრუნებელი გასესხებული) / დარჩენილი დღეები
+    const afterLent = remaining - outstandingSum;
+    const daily1 = Math.max(0, afterLent) / days;
+
+    document.getElementById('bank-calc1-days-badge').textContent = days;
+    document.getElementById('bank-calc1-daily').textContent = daily1.toFixed(2);
+    document.getElementById('bank-calc1-balance').textContent = remaining.toFixed(2);
+    document.getElementById('bank-calc1-lent').textContent = outstandingSum.toFixed(2);
+    const after1El = document.getElementById('bank-calc1-after');
+    after1El.textContent = afterLent.toFixed(2);
+    after1El.className = afterLent < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400';
+    document.getElementById('bank-calc1-formula').textContent =
+        `(${remaining.toFixed(2)} − ${outstandingSum.toFixed(2)}) ÷ ${days} = ${daily1.toFixed(2)} €/დღე`;
+
+    // ვარიანტი 2: (ნაშთი - გეგმიურები - დასაბრუნებელი გასესხებული) / დარჩენილი დღეები
+    const afterPlannedAndLent = remaining - plannedTotal - outstandingSum;
+    const daily2 = Math.max(0, afterPlannedAndLent) / days;
+
+    document.getElementById('bank-calc2-days-badge').textContent = days;
+    document.getElementById('bank-calc2-daily').textContent = daily2.toFixed(2);
+    document.getElementById('bank-calc2-planned').textContent = plannedTotal.toFixed(2);
+    document.getElementById('bank-calc2-lent').textContent = outstandingSum.toFixed(2);
+    const after2El = document.getElementById('bank-calc2-after');
+    after2El.textContent = afterPlannedAndLent.toFixed(2);
+    after2El.className = afterPlannedAndLent < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-teal-900 dark:text-teal-100';
+    document.getElementById('bank-calc2-formula').textContent =
+        `(${remaining.toFixed(2)} − ${plannedTotal.toFixed(2)} − ${outstandingSum.toFixed(2)}) ÷ ${days} = ${daily2.toFixed(2)} €/დღე`;
 }
 
 openSettingsModal() {
