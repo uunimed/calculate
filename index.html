@@ -2324,9 +2324,9 @@ normalizeTimestamp(tx) {
                                     tx.lastGeneratedMonthForTx === monthKey
                                 );
 
-                                if (!existing) {
-                                    plannedReservedTotal += Number(plan.amount) || 0;
-                                } else if (existing.isReserved) {
+if (!existing) {
+    plannedReservedTotal += this.calculateRoundUp(Number(plan.amount) || 0).roundedAmount;
+} else if (existing.isReserved) {
                                     plannedReservedTotal += Number(existing.amount) || 0;
                                 }
                                 // გააქტიურებული გეგმიური თანხა უკვე currentBalance-დან
@@ -2446,34 +2446,66 @@ calculateStatistics() {
             }
 
 toggleReserve(id) {
-                const idx = this.state.transactions.findIndex(t => t.id === id);
-                if (idx === -1) return;
-                const tx = this.state.transactions[idx];
-                tx.isReserved = !tx.isReserved;
+    const idx = this.state.transactions.findIndex(t => t.id === id);
+    if (idx === -1) return;
+    const tx = this.state.transactions[idx];
+    tx.isReserved = !tx.isReserved;
 
-                // თუ დარეზერვება მოიხსნა (თანხა გააქტიურდა):
-                // ვაახლებთ დროს და ჩანაწერს ვათავსებთ ქრონოლოგიურად შესაბამის ადგილას
-                if (!tx.isReserved) {
-                    const now = new Date();
-                    tx.timestamp = this.formatDateTime(now);
-                    tx.rawDate = now.toISOString();
+    let addedToPiggy = 0;
 
-                    // ამოვჭრით ძველი პოზიციიდან და ჩავსვამთ დროის მიხედვით სწორ ადგილას
-                    this.state.transactions.splice(idx, 1);
-                    this.state.transactions.push(tx);
-                    this.state.transactions.sort((a, b) => {
-                        const da = this.getTxDate(a);
-                        const db = this.getTxDate(b);
-                        return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
-                    });
-                }
+    // თუ დარეზერვება მოიხსნა (თანხა გააქტიურდა):
+    // ვაახლებთ დროს და ჩანაწერს ვათავსებთ ქრონოლოგიურად შესაბამის ადგილას
+    if (!tx.isReserved) {
+        const now = new Date();
+        const formattedNow = this.formatDateTime(now);
+        tx.timestamp = formattedNow;
+        tx.rawDate = now.toISOString();
 
-                this.recalculateBalances();
-                this.saveToFirebase(() => {
-                    this.render();
-                    this.showNotification(tx.isReserved ? "თანხა დარეზერვდა." : "დარეზერვება მოიხსნა.", "info");
-                });
-            }
+        // დამრგვალების ნარჩენის გადატანა ყულაბაში გააქტიურებისას
+        if (tx.piggyRoundup > 0 && !tx.piggyTransferred) {
+            const piggyId = 'piggy_' + now.getTime() + '_' + Math.random().toString(36).slice(2, 6);
+            this.state.piggyTransactions.push({
+                id: piggyId,
+                amount: tx.piggyRoundup,
+                timestamp: formattedNow,
+                isCashedOut: false
+            });
+            tx.piggyTransferred = true;
+            tx.piggyEntryId = piggyId;
+            addedToPiggy = tx.piggyRoundup;
+        }
+
+        // ამოვჭრით ძველი პოზიციიდან და ჩავსვამთ დროის მიხედვით სწორ ადგილას
+        this.state.transactions.splice(idx, 1);
+        this.state.transactions.push(tx);
+        this.state.transactions.sort((a, b) => {
+            const da = this.getTxDate(a);
+            const db = this.getTxDate(b);
+            return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+        });
+    } else if (tx.piggyTransferred && tx.piggyEntryId) {
+        // თუ უკან დარეზერვდა, გაუნაღდებელი ჩანაწერი ყულაბიდანაც მოიხსნება
+        const piggyIdx = this.state.piggyTransactions.findIndex(
+            p => p.id === tx.piggyEntryId && !p.isCashedOut
+        );
+        if (piggyIdx !== -1) {
+            this.state.piggyTransactions.splice(piggyIdx, 1);
+            tx.piggyTransferred = false;
+            delete tx.piggyEntryId;
+        }
+    }
+
+    this.recalculateBalances();
+    this.saveToFirebase(() => {
+        this.render();
+        const msg = tx.isReserved
+            ? "თანხა დარეზერვდა."
+            : addedToPiggy > 0
+                ? `დარეზერვება მოიხსნა, ყულაბაში გადავიდა +${addedToPiggy.toFixed(2)} €.`
+                : "დარეზერვება მოიხსნა.";
+        this.showNotification(msg, "info");
+    });
+}
 
             initDashboard() {
                 this.historySearch = document.getElementById('history-search');
@@ -4243,49 +4275,83 @@ calculatePiggyPfandTotal() {
                 });
             }
 
-            handleFormSubmit(e) {
-                e.preventDefault();
-                const amountInput = document.getElementById('expense-amount');
-                const purposeInput = document.getElementById('expense-purpose');
-                const typeInput = document.getElementById('expense-type-select');
-                const submitBtn = document.getElementById('submit-btn');
-                const amount = parseFloat(amountInput.value);
-                const purpose = purposeInput.value.trim();
-                const type = typeInput.value;
+calculateRoundUp(amount) {
+    const cents = Math.round(amount * 100);
+    const remainderCents = cents % 100;
+    if (remainderCents === 0) {
+        return {
+            roundedAmount: cents / 100,
+            piggyAmount: 0
+        };
+    }
+    const piggyCents = 100 - remainderCents;
+    return {
+        roundedAmount: (cents + piggyCents) / 100,
+        piggyAmount: piggyCents / 100
+    };
+}
 
-                if (!Number.isFinite(amount) || amount <= 0) { this.showNotification("გთხოვთ შეიყვანოთ სწორი თანხა ევროში.", "error"); return; }
-                if (!purpose) { this.showNotification("გთხოვთ მიუთითოთ დანიშნულება.", "error"); return; }
-                if (!type) { this.showNotification("გთხოვთ აირჩიოთ ტიპი.", "error"); return; }
+handleFormSubmit(e) {
+    e.preventDefault();
+    const amountInput = document.getElementById('expense-amount');
+    const purposeInput = document.getElementById('expense-purpose');
+    const typeInput = document.getElementById('expense-type-select');
+    const submitBtn = document.getElementById('submit-btn');
+    const amount = parseFloat(amountInput.value);
+    const purpose = purposeInput.value.trim();
+    const type = typeInput.value;
 
-                const originalBtnHTML = submitBtn.innerHTML;
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = `
-                    <span class="busy-ring" aria-hidden="true"></span>
-                    <span>მუშავდება...</span>
-                `;
+    if (!Number.isFinite(amount) || amount <= 0) { this.showNotification("გთხოვთ შეიყვანოთ სწორი თანხა ევროში.", "error"); return; }
+    if (!purpose) { this.showNotification("გთხოვთ მიუთითოთ დანიშნულება.", "error"); return; }
+    if (!type) { this.showNotification("გთხოვთ აირჩიოთ ტიპი.", "error"); return; }
 
-                this.state.transactions.push({
-                    id: 'tx_' + Date.now(),
-                    type, amount, purpose,
-                    timestamp: this.getFormattedTime(),
-                    rawDate: new Date().toISOString(),
-                    remainingAfter: 0,
-                    isReserved: false
-                });
+    const originalBtnHTML = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `
+        <span class="busy-ring" aria-hidden="true"></span>
+        <span>მუშავდება...</span>
+    `;
 
-                this.recalculateBalances();
-                this.saveToFirebase(() => {
-                    document.getElementById('expense-form').reset();
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalBtnHTML;
-                    this.render();
-                    this.showNotification("ხარჯი წარმატებით დაემატა.", "success");
-                    this.openPiggyPromptModal();
-                }, () => {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalBtnHTML;
-                });
-            }
+    const now = new Date();
+    const timestamp = this.formatDateTime(now);
+    const { roundedAmount, piggyAmount } = this.calculateRoundUp(amount);
+
+    this.state.transactions.push({
+        id: 'tx_' + now.getTime(),
+        type,
+        amount: roundedAmount,
+        originalAmount: amount,
+        purpose,
+        timestamp,
+        rawDate: now.toISOString(),
+        remainingAfter: 0,
+        isReserved: false
+    });
+
+    if (piggyAmount > 0) {
+        this.state.piggyTransactions.push({
+            id: 'piggy_' + now.getTime(),
+            amount: piggyAmount,
+            timestamp,
+            isCashedOut: false
+        });
+    }
+
+    this.recalculateBalances();
+    this.saveToFirebase(() => {
+        document.getElementById('expense-form').reset();
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+        this.render();
+        const msg = piggyAmount > 0
+            ? `ხარჯი დაემატა (${roundedAmount.toFixed(2)} €), ყულაბაში გადავიდა +${piggyAmount.toFixed(2)} €.`
+            : "ხარჯი წარმატებით დაემატა.";
+        this.showNotification(msg, "success");
+    }, () => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+    });
+}
 
             openDateTimeEditModal(id) {
                 const tx = this.state.transactions.find(item => item.id === id);
@@ -4723,9 +4789,23 @@ checkAndGeneratePlannedTransactions(now = new Date()) {
                 tx.lastGeneratedMonthForTx === paymentMonthKey
             );
 
+const { roundedAmount, piggyAmount } = this.calculateRoundUp(plan.amount);
+
             if (existing) {
                 if (existing.isReserved) {
-                    for (const key of ['amount', 'purpose', 'type']) {
+                    if (existing.amount !== roundedAmount) {
+                        existing.amount = roundedAmount;
+                        changed = true;
+                    }
+                    if (existing.originalAmount !== plan.amount) {
+                        existing.originalAmount = plan.amount;
+                        changed = true;
+                    }
+                    if ((existing.piggyRoundup || 0) !== piggyAmount) {
+                        existing.piggyRoundup = piggyAmount;
+                        changed = true;
+                    }
+                    for (const key of ['purpose', 'type']) {
                         if (existing[key] !== plan[key]) {
                             existing[key] = plan[key];
                             changed = true;
@@ -4733,7 +4813,7 @@ checkAndGeneratePlannedTransactions(now = new Date()) {
                     }
                 }
 
-if (plan.lastGeneratedMonth !== paymentMonthKey) {
+                if (plan.lastGeneratedMonth !== paymentMonthKey) {
                     plan.lastGeneratedMonth = paymentMonthKey;
                     changed = true;
                 }
@@ -4743,7 +4823,10 @@ if (plan.lastGeneratedMonth !== paymentMonthKey) {
             this.state.transactions.push({
                 id: `tx_${now.getTime()}_${plan.id}_${paymentMonthKey}`,
                 type: plan.type,
-                amount: plan.amount,
+                amount: roundedAmount,
+                originalAmount: plan.amount,
+                piggyRoundup: piggyAmount,
+                piggyTransferred: false,
                 purpose: plan.purpose,
                 timestamp: this.formatDateTime(now),
                 rawDate: now.toISOString(),
